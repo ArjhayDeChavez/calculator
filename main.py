@@ -1,6 +1,35 @@
 import sys
 import math
-from statistics import mean, median, mode, stdev, StatisticsError
+import os
+import subprocess
+from statistics import mean, median, multimode, stdev
+
+
+
+def clear():
+    subprocess.call("cls" if os.name == "nt" else "clear", shell=True)
+
+
+
+def continue_prompt(message="Do another calculation? (y/n): "):
+    return input(message).strip().lower() == "y"
+
+
+
+def add(x, y):
+    return x + y
+
+def subtract(x, y):
+    return x - y
+
+def multiply(x, y):
+    return x * y
+
+def divide(x, y):
+    if y == 0:
+        print("Error: Division by zero is not allowed.")
+        return None
+    return x / y
 
 
 
@@ -39,7 +68,8 @@ def prime_check():
     elif num == 2:
         result = "prime."
     else:
-        for i in range(2, int(math.sqrt(num)) + 1):
+        limit = math.isqrt(num)
+        for i in range(2, limit + 1):
             if num % i == 0:
                 result = "composite."
                 break
@@ -54,40 +84,30 @@ def factorial():
         result = math.factorial(num)
         print(f"The factorial of {num} is: {result}")
 
-        if input("Calculate another factorial? (y/n): ").lower().strip() != "y":
+        if not continue_prompt():
             print("Returning to main menu.")
             break
     
 def simple_calculator():
     print('\n--- Simple Calculator ---')
-    def add(x, y):
-        return x + y
-    def subtract(x, y):
-        return x - y
-    def multiply(x, y):
-        return x * y
-    def divide(x, y):
-        if y == 0:
-            print("Error: Division by zero is not allowed.")
-            return None
-        return x / y
+    operations = {
+        "+": add,
+        "-": subtract,
+        "*": multiply,
+        "/": divide
+    }
     while True:
         num1 = get_number("Enter the first number: ")
         num2 = get_number("Enter the second number: ")
         operation = input("Enter the operation (+, -, *, /): ").strip()
-        if operation == "+":
-            result = add(num1, num2)
-        elif operation == "-":
-            result = subtract(num1, num2)
-        elif operation == "*":
-            result = multiply(num1, num2)
-        elif operation == "/":
-            result = divide(num1, num2)
-        else:
+        func = operations.get(operation)
+        if not func:
             print("Invalid operation.")
             continue
-        print(f"Result: {result}")
-        if input("Calculate another operation? (y/n): ").lower().strip() != "y":
+        result = func(num1, num2)
+        if result is not None:
+            print(f"Result: {result}")
+        if not continue_prompt():
             print("Returning to main menu.")
             break
 
@@ -147,7 +167,7 @@ def geometric_calculator():
         else:
             print("Invalid choice. Please select a shape from 1 to 8.")
             continue
-        if input("Calculate another shape? (y/n): ").lower().strip() != "y":
+        if not continue_prompt():
             print("Returning to main menu.")
             break
     
@@ -194,7 +214,7 @@ def trigonometric_calculator():
         else:
             print("Invalid choice. Please select a function from 1 to 6.")
             continue
-        if input("Calculate another function? (y/n): ").lower().strip() != "y":
+        if not continue_prompt():
             print("Returning to main menu.")
             break
 
@@ -228,7 +248,7 @@ def power_root_calculator():
         else:
             print("Invalid choice. Please select an operation from 1 to 4.")
             continue
-        if input("Calculate another operation? (y/n): ").lower().strip() != "y":
+        if not continue_prompt():
             print("Returning to main menu.")
             break
 
@@ -254,10 +274,11 @@ def statistics_calculator():
         print(f"Data: {data}")
         print(f"Mean: {mean(data):.4f}")
         print(f"Median: {median(data):.4f}")
-        try:
-            print(f"Mode: {mode(data):.4f}")
-        except StatisticsError:
-            print("Mode: No unique mode found.")
+        modes = multimode(data)
+        if len(modes) == 1:
+            print(f"Mode: {modes[0]:.4f}")
+        else:
+            print(f"Modes: {modes}")
         if len(data) > 1:
             print(f"Standard Deviation: {stdev(data):.4f}")
         else:
@@ -267,11 +288,148 @@ def statistics_calculator():
         print(f"Minimum: {min(data):.4f}")
         print(f"Maximum: {max(data):.4f}")
         
-        if input("Calculate statistics for another dataset? (y/n): ").lower().strip() != "y":
+        if not continue_prompt("Calculate statistics for another dataset? (y/n): "):
+            print("Returning to main menu.")
+            break
+
+def time_calculator():
+    print('\n--- Time Calculator ---')
+    print("1. Convert seconds to minutes")
+    print("2. Convert seconds to hours")
+    print("3. Convert seconds to days")
+    print("4. Convert minutes to hours")
+    print("5. Convert minutes to days")
+    print("6. Convert hours to days")
+    print("7. Add time (seconds + minutes + hours)")
+    print("8. Subtract time (seconds - minutes - hours)")
+
+    while True:
+        choice = input("Select an operation (1-8): ").strip()
+        if choice == "1":
+            seconds = get_number("Enter seconds: ", min_value=0)
+            minutes = seconds / 60
+            print(f"{seconds} seconds = {minutes:.2f} minutes")
+        elif choice == "2":
+            seconds = get_number("Enter seconds: ", min_value=0)
+            hours = seconds / 3600
+            print(f"{seconds} seconds = {hours:.2f} hours")
+        elif choice == "3":
+            seconds = get_number("Enter seconds: ", min_value=0)
+            days = seconds / 86400
+            print(f"{seconds} seconds = {days:.2f} days")
+        elif choice == "4":
+            minutes = get_number("Enter minutes: ", min_value=0)
+            hours = minutes / 60
+            print(f"{minutes} minutes = {hours:.2f} hours")
+        elif choice == "5":
+            minutes = get_number("Enter minutes: ", min_value=0)
+            days = minutes / 1440
+            print(f"{minutes} minutes = {days:.2f} days")
+        elif choice == "6":
+            hours = get_number("Enter hours: ", min_value=0)
+            days = hours / 24
+            print(f"{hours} hours = {days:.2f} days")
+        elif choice == "7":
+            s1 = get_number("Enter first time in seconds: ", min_value=0)
+            m1 = get_number("Enter first time in minutes: ", min_value=0)
+            h1 = get_number("Enter first time in hours: ", min_value=0)
+            s2 = get_number("Enter second time in seconds: ", min_value=0)
+            m2 = get_number("Enter second time in minutes: ", min_value=0)
+            h2 = get_number("Enter second time in hours: ", min_value=0)
+            total_seconds = s1 + s2 + (m1 + m2) * 60 + (h1 + h2) * 3600
+            print(f"Total time: {total_seconds} seconds")
+        elif choice == "8":
+            s1 = get_number("Enter time in seconds: ", min_value=0)
+            m1 = get_number("Enter time to subtract in minutes: ", min_value=0)
+            h1 = get_number("Enter time to subtract in hours: ", min_value=0)
+            total_seconds = s1 - m1 * 60 - h1 * 3600
+            if total_seconds < 0:
+                print("Result is negative time.")
+            else:
+                print(f"Remaining time: {total_seconds} seconds")
+        else:
+            print("Invalid choice. Please select an operation from 1 to 8.")
+            continue
+        if not continue_prompt():
+            print("Returning to main menu.")
+            break
+
+def matrix_calculator():
+    print('\n--- Matrix Calculator ---')
+    print("1. Add two matrices")
+    print("2. Subtract two matrices")
+    print("3. Multiply two matrices")
+    print("4. Transpose a matrix")
+
+    def get_matrix(prompt):
+        rows = get_number(f"{prompt} - Enter number of rows: ", min_value=1, num_type=int)
+        cols = get_number(f"{prompt} - Enter number of columns: ", min_value=1, num_type=int)
+        matrix = []
+        for i in range(rows):
+            while True:
+                try:
+                    row_input = input(f"Row {i+1} (space separated): ").strip()
+                    row = list(map(float, row_input.split()))
+                    if len(row) != cols:
+                        print(f"Row must have exactly {cols} elements.")
+                        continue
+                    matrix.append(row)
+                    break
+                except ValueError:
+                    print("Invalid input. Please enter numbers separated by spaces.")
+        return matrix
+
+    def print_matrix(matrix):
+        for row in matrix:
+            print(" ".join(f"{x:.2f}" for x in row))
+
+    while True:
+        choice = input("Select an operation (1-4): ").strip()
+        if choice == "1" or choice == "2":
+            print("Matrix A:")
+            A = get_matrix("Matrix A")
+            print("Matrix B:")
+            B = get_matrix("Matrix B")
+            if len(A) != len(B) or len(A[0]) != len(B[0]):
+                print("Matrices must have the same dimensions for this operation.")
+                continue
+            result = []
+            for i in range(len(A)):
+                row = []
+                for j in range(len(A[0])):
+                    if choice == "1":
+                        row.append(A[i][j] + B[i][j])
+                    elif choice == "2":
+                        row.append(A[i][j] - B[i][j])
+                result.append(row)
+            print("Result:")
+            print_matrix(result)
+        elif choice == "3":
+            print("Matrix A:")
+            A = get_matrix("Matrix A")
+            print("Matrix B:")
+            B = get_matrix("Matrix B")
+            if len(A[0]) != len(B):
+                print("Number of columns in A must equal number of rows in B for multiplication.")
+                continue
+            result = [[sum(A[i][k] * B[k][j] for k in range(len(B))) for j in range(len(B[0]))] for i in range(len(A))]
+            print("Result:")
+            print_matrix(result)
+        elif choice == "4":
+            print("Matrix:")
+            A = get_matrix("Matrix")
+            result = [[A[j][i] for j in range(len(A))] for i in range(len(A[0]))]
+            print("Transpose:")
+            print_matrix(result)
+        else:
+            print("Invalid choice. Please select an operation from 1 to 4.")
+            continue
+        if not continue_prompt():
             print("Returning to main menu.")
             break
 
 def display_menu():
+    clear()
     print("\n--- Main Menu ---")
     print("1. Parity Check")
     print("2. Prime Check")
@@ -281,34 +439,35 @@ def display_menu():
     print("6. Trigonometric Calculator")
     print("7. Power and Root Calculator")
     print("8. Statistics Calculator")
-    print("9. Exit")
+    print("9. Time Calculator")
+    print("10. Matrix Calculator")
+    print("11. Exit")
 
 def main():
+    menu = {
+        "1": parity_check,
+        "2": prime_check,
+        "3": factorial,
+        "4": simple_calculator,
+        "5": geometric_calculator,
+        "6": trigonometric_calculator,
+        "7": power_root_calculator,
+        "8": statistics_calculator,
+        "9": time_calculator,
+        "10": matrix_calculator
+    }
     try:
         while True:
             display_menu()
-            choice = input("Select an option (1-9): ").strip()
-            if choice == "1":
-                parity_check()
-            elif choice == "2":
-                prime_check()
-            elif choice == "3":
-                factorial()
-            elif choice == "4":
-                simple_calculator()
-            elif choice == "5":
-                geometric_calculator()
-            elif choice == "6":
-                trigonometric_calculator()
-            elif choice == "7":
-                power_root_calculator()
-            elif choice == "8":
-                statistics_calculator()
-            elif choice == "9":
+            choice = input("Select an option (1-11): ").strip()
+            func = menu.get(choice)
+            if func:
+                func()
+            elif choice == "11":
                 print("Exiting the program. Goodbye!")
                 break
             else:
-                print("Invalid choice. Please select a number from 1 to 9.")
+                print("Invalid choice. Please select a number from 1 to 11.")
     except (KeyboardInterrupt, EOFError):
         print("\nProgram interrupted. Exiting gracefully.")
         sys.exit()
